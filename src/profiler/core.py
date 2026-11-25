@@ -1,7 +1,7 @@
 # TODO:
 # 1. Add support for custom styles made by users (custom style class?).
 # 4. add funtionf for warringins
-# 5. Themes for reports
+# 6. Podzielić to na parę plików, bo syf
 
 from time import perf_counter
 
@@ -92,25 +92,69 @@ class SessionData:
 
 
 BUILTIN_THEMES = MappingProxyType({
-        "default": 
-            Theme(
-            name="default",
-            base="#ffffff", 
-            text="#000000", 
-            grid="#e0e0e0", 
-            main=["#0055ff", "#ff0033", "#00cc44", "#ff9900", "#9900cc", "#00cccc", "#ff0099", "#996600", "#003399", "#cc0000", 
-                "#008000", "#e67e22", "#6c5ce7", "#16a085", "#e84393", "#d35400", "#2c3e50", "#27ae60", "#8e44ad", "#f1c40f"]
-            ),
-        "catppuccin_mocha":
-            Theme(
-            name="catppuccin_mocha",
-            base="#1e1e2e", 
-            text="#cdd6f4", 
-            grid="#313244", 
-            main=["#cba6f7", "#f38ba8", "#fab387", "#a6e3a1", "#89b4fa", "#f5e0dc", "#f5c2e7", "#eba0ac", "#f9e2af", "#94e2d5"]
-            )
-    }
-)
+    "default": Theme(
+        name="default",
+        base="#ffffff",
+        text="#000000",
+        grid="#c4c4c4",
+        main=[
+            "#0055ff", "#ff0033", "#00cc44", "#ff9900", "#9900cc",
+            "#00cccc", "#ff0099", "#996600", "#003399", "#cc0000",
+            "#008000", "#e67e22", "#6c5ce7", "#16a085", "#e84393",
+            "#d35400", "#2c3e50", "#27ae60", "#8e44ad", "#f1c40f",
+        ],
+    ),
+    "catppuccin_mocha": Theme(
+        name="catppuccin_mocha",
+        base="#1e1e2e",
+        text="#cdd6f4",
+        grid="#45475a",
+        main=[
+            "#cba6f7", "#f38ba8", "#fab387", "#a6e3a1", "#89b4fa",
+            "#f5e0dc", "#f5c2e7", "#eba0ac", "#f9e2af", "#94e2d5",
+        ],
+    ),
+    "nord": Theme(
+        name="nord",
+        base="#2e3440",
+        text="#eceff4",
+        grid="#4c566a",
+        main=[
+            "#88c0d0", "#bf616a", "#ebcb8b", "#5e81ac", "#a3be8c",
+            "#b48ead", "#d08770", "#8fbcbb", "#81a1c1", "#d8dee9",
+        ],
+    ),
+    "one_dark": Theme(
+        name="one_dark",
+        base="#282c34",
+        text="#abb2bf",
+        grid="#4b5263",
+        main=[
+            "#61afef", "#e06c75", "#98c379", "#e5c07b", "#c678dd",
+            "#56b6c2", "#d19a66", "#be5046", "#7ec699", "#82aaff",
+        ],
+    ),
+    "catppuccin_latte": Theme(
+        name="catppuccin_latte",
+        base="#eff1f5",
+        text="#4c4f69",
+        grid="#acb0be",
+        main=[
+            "#1e66f5", "#d20f39", "#40a02b", "#df8e1d", "#8839ef",
+            "#04a5e5", "#fe640b", "#ea76cb", "#179299", "#7287fd",
+        ],
+    ),
+    "gruvbox_dark": Theme(
+        name="gruvbox_dark",
+        base="#282828",
+        text="#ebdbb2",
+        grid="#504945",
+        main=[
+            "#fabd2f", "#fb4934", "#83a598", "#b8bb26", "#d3869b",
+            "#fe8019", "#8ec07c", "#cc241d", "#458588", "#98971a",
+        ],
+    ),
+})
 
 
 class Profiler:
@@ -204,13 +248,10 @@ class Profiler:
         if slt_render == "rich":
             if not sessions:
                 return
-            if slt_theme is None:
-                console = Console()
-                console.print(self._get_rich_report_table(sessions))
-            else:
-                console = Console()
-                table_to_print = self._get_rich_report_table(sessions, theme=slt_theme)
-                console.print(table_to_print)
+
+            console = Console()
+            table_to_print = self._get_rich_report_table(sessions, theme=slt_theme)
+            console.print(table_to_print)
             
 
     def generate_plot(self, names: list[str] | None = None, skip_warmup: bool = True, theme: str | Theme = "default") -> None:
@@ -259,13 +300,16 @@ class Profiler:
 
     
     def register_theme(self, theme: Theme) -> None:
-        self.user_themes[theme.name] = theme
+        if isinstance(theme, Theme):
+            self.user_themes[theme.name] = theme
+        else:
+            raise ThemeError("To register a theme you must use the 'Theme' class")
 
 
     def _get_theme_from_name(self, theme_name: str) -> tuple[bool, Theme]:
         if theme_name not in list(self._all_themes):
             warnings.warn(
-                f"Theme {theme_name} not found! Generating using default theme",
+                f"Theme {theme_name} not found! Generating using default options",
                 category=UserWarning,
                 stacklevel=3
             )
@@ -341,6 +385,7 @@ class Profiler:
             table = Table(
                 style=normal_theme,
                 header_style=header_theme,
+                border_style=theme.grid,
                 row_styles=row_themes
             )
         else:
