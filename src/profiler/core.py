@@ -43,44 +43,34 @@ class Theme:
     main: list[str] | str
 
     def __post_init__(self):
+        # Checking if 'main' is ok.
+        if isinstance(self.main, str):
+            self.main = [self.main]
+
+        if not isinstance(self.main, list) or len(self.main) == 0:
+            raise ThemeError("Theme.main must be a list of strings or a string. Cannot be empty.")
+
+        for color in self.main:
+            self._check_color("main", color)
+
+        # Checking if 'name' is ok.
+        if not isinstance(self.name, str) or len(self.name) == 0:
+            raise ThemeError("Theme name must be a string. Cannot be empty.")
+
+        # Checking if every other value is a plain hex code.
         for field in fields(self):
-            name = field.name
-            value = getattr(self, name)
+            if field.name in {"name", "main"}: 
+                continue
 
-            if name == "main":
-                if isinstance(value, str):
-                    value = [value]
-                    self.main = value
-                elif isinstance(value, list):
-                    pass
-                else:
-                    raise ThemeError("Theme.main must be a list of strings or a string.")
+            attr_name = field.name
+            value = getattr(self, attr_name)
 
-                if len(value) == 0:
-                    raise ThemeError("List of main colors is empty.")
-
-                for color in value:
-                    if not isinstance(color, str) or not self._check_color(color):
-                        raise ColorNotFoundError(f"{color} is invalid")
-            elif name == "name":
-                if not isinstance(value, str):
-                    raise ThemeError("Theme name must be a string.")
-                
-                if len(value) == 0:
-                    raise ThemeError("Theme name must exist.")
-            else:
-                if not isinstance(value, str):
-                    raise ThemeError(f"{name} must be a string.")
-
-                if not self._check_color(value):
-                    raise ColorNotFoundError(f"{value} is invalid")
+            self._check_color(attr_name, value)
 
 
-    def _check_color(self, hex_code: str) -> bool:
-        if len(hex_code) == 7 and hex_code[0] == "#" and set(hex_code[1:]).issubset(HEX_CHARS):
-            return True
-        else:
-            return False
+    def _check_color(self, name_of_attribute: str, hex_code: str) -> None:
+        if not isinstance(hex_code, str) or len(hex_code) != 7 or hex_code[0] != "#" or not set(hex_code[1:]).issubset(HEX_CHARS):
+            raise ColorNotFoundError(f"{hex_code} as {name_of_attribute} is invalid. Must be a string of this format: '#111111'.")
 
 
 @dataclass
