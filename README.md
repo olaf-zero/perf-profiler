@@ -14,6 +14,7 @@ if you want to do a quick test in a basic virtual environment or without adding 
 
 ## Quick-start
 Usage of profiler is based on a context manager `measure`. This example code shows how to measure your code, generate a report and a plot.
+
 ```python
 from profiler import Profiler
 
@@ -27,11 +28,17 @@ with profiler.measure(name="Full time + data fetch"):
 with profiler.measure(name="Another session"):
     # your code
 
-profiler.print_report() # Prints results in terminal (average, median, p95, p99).
-profiler.generate_plot(style="default") # generates a plot (can specify which measurement sessions to plot)
+profiler.print_report() # Prints results in terminal.
+profiler.generate_plot(theme="default") # generates a plot (can specify which measurement sessions to plot)
 ```
-### Roadmap
+
+## New features
+
+### Rich reports
+A new render option `"rich"` of the `print_report()` function allows you to generate reports of measurement sessions using the python library - Rich. It uses modern terminal emulator rendering capabilities to generate a nicely looking table using desired colors for better synergy with your favorite note styles. 
+### Custom themes 
+A way to add custom themes has been added. You can add your own or modify the built-in options. Just pass the `Theme` object to either `print_report()` or `generate_plot()` as the `theme` parameter. (Theme for reports works only with the `"rich"` render option). Or you can first register a theme using `register_theme()` and use it later by passing its name to functions. 
+
+## Roadmap
 This project is currently in a very early stage of development. I am planning to implement those new features and changes:
- - [ ] Change the basic report to a better looking one,
- - [ ] Allow users to add their own report and plot styles,
  - [ ] Allow writing reports and logs to files.
