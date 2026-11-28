@@ -1,4 +1,4 @@
-from .core import Profiler
-from .exceptions import ProfilerError, SessionNotFoundError
+from .core import Profiler, Theme
+from .exceptions import ProfilerError, SessionNotFoundError, ThemeError, ColorNotFoundError
 
-__all__ = ["Profiler", "ProfilerError", "SessionNotFoundError"]
+__all__ = ["Profiler", "Theme", "ProfilerError", "SessionNotFoundError", "ThemeError", "ColorNotFoundError"]
